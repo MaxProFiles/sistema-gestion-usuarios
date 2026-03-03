@@ -1,0 +1,1142 @@
+<!doctype html>
+<html lang="es">
+  <head>
+    <meta charset="UTF-8" />
+    <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+    <title>SecureVault — Sistema de Transacciones</title>
+    <link rel="preconnect" href="https://fonts.googleapis.com" />
+    <link
+      href="https://fonts.googleapis.com/css2?family=Plus+Jakarta+Sans:wght@400;500;600;700;800&family=JetBrains+Mono:wght@400;500&display=swap"
+      rel="stylesheet"
+    />
+
+    <style>
+      :root {
+        --blue-900: #0f2a5e;
+        --blue-800: #1a3a7c;
+        --blue-700: #1e4799;
+        --blue-600: #2558c0;
+        --blue-500: #3b71e0;
+        --blue-400: #6092f0;
+        --blue-300: #93b8f8;
+        --blue-100: #ddeaff;
+        --blue-50: #f0f5ff;
+        --white: #ffffff;
+        --gray-100: #f4f7fd;
+        --gray-200: #e8eef9;
+        --gray-400: #9aaacb;
+        --gray-600: #5c6e9a;
+        --font: "Plus Jakarta Sans", sans-serif;
+        --mono: "JetBrains Mono", monospace;
+        --radius: 14px;
+        --shadow: 0 4px 24px rgba(37, 88, 192, 0.1);
+        --shadow-lg: 0 8px 40px rgba(37, 88, 192, 0.18);
+      }
+
+      * {
+        margin: 0;
+        padding: 0;
+        box-sizing: border-box;
+      }
+
+      body {
+        font-family: var(--font);
+        background: var(--gray-100);
+        color: var(--blue-900);
+        min-height: 100vh;
+      }
+
+      .layout {
+        display: flex;
+        min-height: 100vh;
+      }
+
+      /* SIDEBAR */
+      .sidebar {
+        width: 260px;
+        background: linear-gradient(
+          180deg,
+          var(--blue-800) 0%,
+          var(--blue-900) 100%
+        );
+        display: flex;
+        flex-direction: column;
+        padding: 32px 20px;
+        position: fixed;
+        top: 0;
+        left: 0;
+        bottom: 0;
+        z-index: 10;
+      }
+
+      .brand {
+        display: flex;
+        align-items: center;
+        gap: 12px;
+        margin-bottom: 40px;
+        padding-bottom: 28px;
+        border-bottom: 1px solid rgba(255, 255, 255, 0.1);
+      }
+
+      .brand-icon {
+        width: 42px;
+        height: 42px;
+        background: linear-gradient(135deg, var(--blue-400), var(--blue-500));
+        border-radius: 10px;
+        display: flex;
+        align-items: center;
+        justify-content: center;
+        font-size: 20px;
+        box-shadow: 0 4px 14px rgba(96, 146, 240, 0.4);
+      }
+
+      .brand-name {
+        font-size: 18px;
+        font-weight: 800;
+        color: var(--white);
+      }
+
+      .brand-name span {
+        color: var(--blue-300);
+      }
+
+      .nav-label {
+        font-size: 10px;
+        font-weight: 700;
+        letter-spacing: 0.12em;
+        text-transform: uppercase;
+        color: var(--blue-400);
+        margin-bottom: 10px;
+        padding-left: 12px;
+      }
+
+      .nav-btn {
+        display: flex;
+        align-items: center;
+        gap: 12px;
+        width: 100%;
+        padding: 11px 14px;
+        border: none;
+        background: transparent;
+        color: var(--blue-300);
+        font-family: var(--font);
+        font-size: 14px;
+        font-weight: 600;
+        cursor: pointer;
+        border-radius: 10px;
+        text-align: left;
+        transition: all 0.18s;
+        margin-bottom: 3px;
+      }
+
+      .nav-btn:hover {
+        background: rgba(255, 255, 255, 0.08);
+        color: var(--white);
+      }
+
+      .nav-btn.active {
+        background: rgba(255, 255, 255, 0.13);
+        color: var(--white);
+        box-shadow: inset 3px 0 0 var(--blue-400);
+      }
+
+      .sidebar-footer {
+        margin-top: auto;
+        padding-top: 20px;
+        border-top: 1px solid rgba(255, 255, 255, 0.1);
+      }
+
+      .status-pill {
+        display: flex;
+        align-items: center;
+        gap: 8px;
+        background: rgba(255, 255, 255, 0.07);
+        border-radius: 8px;
+        padding: 10px 14px;
+        font-size: 12px;
+        font-family: var(--mono);
+        color: var(--blue-300);
+      }
+
+      .dot {
+        width: 7px;
+        height: 7px;
+        border-radius: 50%;
+        background: #4ade80;
+        box-shadow: 0 0 8px #4ade80;
+        animation: blink 2s infinite;
+      }
+
+      @keyframes blink {
+        0%,
+        100% {
+          opacity: 1;
+        }
+        50% {
+          opacity: 0.3;
+        }
+      }
+
+      /* MAIN */
+      .main {
+        margin-left: 260px;
+        flex: 1;
+        padding: 40px;
+      }
+
+      .topbar {
+        margin-bottom: 32px;
+      }
+
+      .page-title {
+        font-size: 26px;
+        font-weight: 800;
+        color: var(--blue-900);
+        letter-spacing: -0.5px;
+      }
+
+      .page-title small {
+        display: block;
+        font-size: 13px;
+        font-weight: 500;
+        color: var(--gray-600);
+        margin-top: 3px;
+      }
+
+      /* CARDS */
+      .card {
+        background: var(--white);
+        border-radius: var(--radius);
+        box-shadow: var(--shadow);
+        padding: 28px 32px;
+        margin-bottom: 22px;
+        border: 1px solid var(--gray-200);
+      }
+
+      .card-head {
+        margin-bottom: 22px;
+      }
+
+      .card-title {
+        font-size: 15px;
+        font-weight: 700;
+        color: var(--blue-900);
+      }
+
+      .card-sub {
+        font-size: 12px;
+        color: var(--gray-600);
+        margin-top: 3px;
+        font-family: var(--mono);
+      }
+
+      /* FORM */
+      .grid-2 {
+        display: grid;
+        grid-template-columns: 1fr 1fr;
+        gap: 14px;
+      }
+
+      .field {
+        margin-bottom: 4px;
+      }
+
+      label {
+        display: block;
+        font-size: 11px;
+        font-weight: 700;
+        letter-spacing: 0.07em;
+        text-transform: uppercase;
+        color: var(--gray-600);
+        margin-bottom: 7px;
+      }
+
+      input,
+      select {
+        width: 100%;
+        background: var(--gray-100);
+        border: 1.5px solid var(--gray-200);
+        color: var(--blue-900);
+        font-family: var(--mono);
+        font-size: 14px;
+        padding: 11px 14px;
+        border-radius: 10px;
+        outline: none;
+        transition:
+          border-color 0.18s,
+          box-shadow 0.18s;
+        -webkit-appearance: none;
+      }
+
+      input:focus,
+      select:focus {
+        border-color: var(--blue-500);
+        background: var(--white);
+        box-shadow: 0 0 0 3px rgba(59, 113, 224, 0.12);
+      }
+
+      select option {
+        background: var(--white);
+      }
+
+      .btn {
+        display: inline-flex;
+        align-items: center;
+        gap: 8px;
+        padding: 12px 24px;
+        border: none;
+        border-radius: 10px;
+        font-family: var(--font);
+        font-size: 14px;
+        font-weight: 700;
+        cursor: pointer;
+        transition: all 0.18s;
+      }
+
+      .btn-primary {
+        background: linear-gradient(135deg, var(--blue-500), var(--blue-700));
+        color: var(--white);
+        box-shadow: 0 4px 14px rgba(59, 113, 224, 0.3);
+      }
+
+      .btn-primary:hover {
+        transform: translateY(-1px);
+        box-shadow: 0 8px 24px rgba(59, 113, 224, 0.4);
+      }
+
+      .btn-outline {
+        background: var(--white);
+        color: var(--blue-600);
+        border: 1.5px solid var(--blue-300);
+      }
+
+      .btn-outline:hover {
+        background: var(--blue-50);
+        border-color: var(--blue-500);
+      }
+
+      .btn-row {
+        display: flex;
+        gap: 10px;
+        margin-top: 18px;
+      }
+
+      /* MESSAGES */
+      .msg {
+        font-family: var(--mono);
+        font-size: 12px;
+        margin-top: 12px;
+        padding: 10px 14px;
+        border-radius: 8px;
+        display: none;
+      }
+
+      .msg.show {
+        display: block;
+      }
+
+      .msg.error {
+        background: #fff0f3;
+        border: 1px solid #ffc1cb;
+        color: #c0182d;
+      }
+
+      .msg.success {
+        background: var(--blue-50);
+        border: 1px solid var(--blue-300);
+        color: var(--blue-700);
+      }
+
+      /* TABLE */
+      .table-wrap {
+        overflow-x: auto;
+        border-radius: 10px;
+        border: 1px solid var(--gray-200);
+        margin-top: 18px;
+      }
+
+      table {
+        width: 100%;
+        border-collapse: collapse;
+        font-size: 13px;
+      }
+
+      thead tr {
+        background: var(--blue-50);
+      }
+
+      th {
+        padding: 11px 16px;
+        text-align: left;
+        font-size: 10px;
+        font-weight: 700;
+        text-transform: uppercase;
+        letter-spacing: 0.09em;
+        color: var(--gray-600);
+        border-bottom: 1px solid var(--gray-200);
+      }
+
+      td {
+        padding: 12px 16px;
+        border-bottom: 1px solid var(--gray-200);
+        color: var(--blue-900);
+      }
+
+      tr:last-child td {
+        border-bottom: none;
+      }
+      tbody tr:hover td {
+        background: var(--blue-50);
+      }
+
+      .badge {
+        display: inline-flex;
+        align-items: center;
+        gap: 5px;
+        padding: 3px 10px;
+        border-radius: 20px;
+        font-size: 11px;
+        font-weight: 700;
+        font-family: var(--mono);
+      }
+
+      .badge-ok {
+        background: #e8f9f0;
+        color: #1a7a44;
+        border: 1px solid #a3e6c0;
+      }
+
+      .badge-alt {
+        background: #fff0f3;
+        color: #c0182d;
+        border: 1px solid #ffc1cb;
+      }
+
+      .tipo-1 {
+        color: #1a7a44;
+        font-weight: 600;
+      }
+      .tipo-2 {
+        color: #c0182d;
+        font-weight: 600;
+      }
+      .tipo-3 {
+        color: var(--blue-600);
+        font-weight: 600;
+      }
+
+      /* SALDO RESULT */
+      .saldo-box {
+        background: linear-gradient(135deg, var(--blue-700), var(--blue-900));
+        border-radius: 12px;
+        padding: 28px;
+        margin-top: 18px;
+        display: none;
+        color: var(--white);
+      }
+
+      .saldo-box.show {
+        display: block;
+      }
+
+      .saldo-box .slabel {
+        font-size: 11px;
+        font-family: var(--mono);
+        color: var(--blue-300);
+        text-transform: uppercase;
+        letter-spacing: 0.09em;
+        margin-bottom: 5px;
+      }
+
+      .saldo-box .sname {
+        font-size: 20px;
+        font-weight: 800;
+        margin-bottom: 18px;
+      }
+
+      .saldo-box .samount {
+        font-family: var(--mono);
+        font-size: 38px;
+        font-weight: 500;
+        letter-spacing: -1px;
+      }
+
+      .saldo-box .samount sup {
+        font-size: 20px;
+        vertical-align: super;
+        color: var(--blue-300);
+      }
+
+      /* BUFFER */
+      .buffer-item {
+        background: var(--gray-100);
+        border: 1px solid var(--gray-200);
+        border-radius: 8px;
+        padding: 10px 14px;
+        font-family: var(--mono);
+        font-size: 12px;
+        color: var(--gray-600);
+        margin-bottom: 6px;
+        word-break: break-all;
+      }
+
+      .empty-state {
+        text-align: center;
+        padding: 40px 20px;
+        color: var(--gray-400);
+        font-family: var(--mono);
+        font-size: 13px;
+      }
+
+      .empty-state .eicon {
+        font-size: 32px;
+        margin-bottom: 10px;
+      }
+
+      /* SECTIONS */
+      .section {
+        display: none;
+      }
+      .section.active {
+        display: block;
+        animation: fadeUp 0.3s ease;
+      }
+
+      @keyframes fadeUp {
+        from {
+          opacity: 0;
+          transform: translateY(12px);
+        }
+        to {
+          opacity: 1;
+          transform: translateY(0);
+        }
+      }
+
+      /* LOGIN */
+      #loginScreen {
+        position: fixed;
+        inset: 0;
+        background: linear-gradient(
+          135deg,
+          var(--blue-800) 0%,
+          var(--blue-900) 100%
+        );
+        display: flex;
+        align-items: center;
+        justify-content: center;
+        z-index: 100;
+      }
+
+      .login-card {
+        background: var(--white);
+        border-radius: 20px;
+        padding: 48px 44px;
+        width: 100%;
+        max-width: 420px;
+        box-shadow: var(--shadow-lg);
+        text-align: center;
+      }
+
+      .shield-icon {
+        width: 72px;
+        height: 72px;
+        background: linear-gradient(135deg, var(--blue-500), var(--blue-700));
+        border-radius: 18px;
+        display: flex;
+        align-items: center;
+        justify-content: center;
+        font-size: 34px;
+        margin: 0 auto 24px;
+        box-shadow: 0 8px 24px rgba(59, 113, 224, 0.35);
+      }
+
+      .login-card h2 {
+        font-size: 26px;
+        font-weight: 800;
+        color: var(--blue-900);
+        margin-bottom: 6px;
+      }
+
+      .login-card p {
+        font-size: 14px;
+        color: var(--gray-600);
+        margin-bottom: 32px;
+      }
+
+      .login-card .field {
+        text-align: left;
+        margin-bottom: 16px;
+      }
+
+      #appLayout {
+        display: none;
+      }
+
+      /* COMMISSION PREVIEW */
+      .comision-box {
+        display: none;
+        background: var(--blue-50);
+        border: 1.5px solid var(--blue-300);
+        border-radius: 12px;
+        padding: 18px 20px;
+        margin-top: 16px;
+      }
+
+      .comision-box.show {
+        display: block;
+      }
+
+      .comision-box .comision-title {
+        font-size: 11px;
+        font-weight: 700;
+        text-transform: uppercase;
+        letter-spacing: 0.08em;
+        color: var(--blue-600);
+        margin-bottom: 12px;
+      }
+
+      .comision-row {
+        display: flex;
+        justify-content: space-between;
+        align-items: center;
+        font-family: var(--mono);
+        font-size: 13px;
+        padding: 5px 0;
+        color: var(--blue-900);
+        border-bottom: 1px dashed var(--gray-200);
+      }
+
+      .comision-row:last-child {
+        border-bottom: none;
+        font-weight: 700;
+        font-size: 15px;
+        margin-top: 4px;
+        padding-top: 10px;
+        color: var(--blue-700);
+      }
+
+      .comision-row span:first-child {
+        color: var(--gray-600);
+      }
+      .comision-row.total span:first-child {
+        color: var(--blue-700);
+      }
+
+      @media (max-width: 768px) {
+        .sidebar {
+          display: none;
+        }
+        .main {
+          margin-left: 0;
+          padding: 20px;
+        }
+        .grid-2 {
+          grid-template-columns: 1fr;
+        }
+      }
+    </style>
+  </head>
+  <body>
+    <!-- LOGIN -->
+    <div id="loginScreen">
+      <div class="login-card">
+        <div class="shield-icon">🛡️</div>
+        <h2>Bienvenido</h2>
+        <p>Ingresa tus credenciales de administrador para continuar</p>
+
+        <div class="field">
+          <label>Contraseña de acceso</label>
+          <input
+            type="password"
+            id="password"
+            placeholder="••••••••••••"
+            onkeydown="if (event.key === 'Enter') login();"
+          />
+        </div>
+
+        <button
+          class="btn btn-primary"
+          onclick="login()"
+          style="
+            width: 100%;
+            justify-content: center;
+            padding: 14px;
+            font-size: 15px;
+            margin-top: 4px;
+          "
+        >
+          Iniciar sesión →
+        </button>
+
+        <div class="msg" id="loginMsg" style="text-align: left"></div>
+      </div>
+    </div>
+
+    <!-- APP -->
+    <div class="layout" id="appLayout">
+      <aside class="sidebar">
+        <div class="brand">
+          <div class="brand-icon">🏦</div>
+          <div class="brand-name">Secure<span>Vault</span></div>
+        </div>
+
+        <div class="nav-label">Menú principal</div>
+        <button class="nav-btn active" onclick="showTab('usuarios', this)">
+          👤 Usuarios
+        </button>
+        <button class="nav-btn" onclick="showTab('transacciones', this)">
+          💳 Transacciones
+        </button>
+        <button class="nav-btn" onclick="showTab('saldo', this)">
+          📊 Consultar Saldo
+        </button>
+        <button class="nav-btn" onclick="showTab('registros', this)">
+          📋 Auditoría
+        </button>
+
+        <div class="sidebar-footer">
+          <div class="status-pill">
+            <div class="dot"></div>
+            Sistema activo
+          </div>
+        </div>
+      </aside>
+
+      <main class="main">
+        <!-- USUARIOS -->
+        <div class="section active" id="tab-usuarios">
+          <div class="topbar">
+            <div class="page-title">
+              Gestión de Usuarios
+              <small>Registro y listado de cuentas</small>
+            </div>
+          </div>
+          <div class="card">
+            <div class="card-head">
+              <div class="card-title">Registrar nuevo usuario</div>
+              <div class="card-sub">
+                Completa los campos para crear una cuenta
+              </div>
+            </div>
+            <div class="grid-2">
+              <div class="field">
+                <label>Cédula</label>
+                <input
+                  type="password"
+                  id="cedula"
+                  placeholder="Número de cédula"
+                />
+              </div>
+              <div class="field">
+                <label>Saldo inicial</label>
+                <input type="number" id="saldo" placeholder="0.00" />
+              </div>
+              <div class="field">
+                <label>Nombre</label>
+                <input type="text" id="nombre" placeholder="Nombre" />
+              </div>
+              <div class="field">
+                <label>Apellido</label>
+                <input type="text" id="apellido" placeholder="Apellido" />
+              </div>
+            </div>
+            <div class="btn-row">
+              <button class="btn btn-primary" onclick="registrarUsuario()">
+                Registrar usuario →
+              </button>
+            </div>
+            <div class="msg" id="msgUsuario"></div>
+          </div>
+
+          <div class="card">
+            <div class="card-head">
+              <div class="card-title">Usuarios registrados</div>
+              <div class="card-sub">
+                Listado de cuentas activas en el sistema
+              </div>
+            </div>
+            <button class="btn btn-outline" onclick="listarUsuarios()">
+              Cargar usuarios
+            </button>
+            <div id="tablaUsuarios"></div>
+          </div>
+        </div>
+
+        <!-- TRANSACCIONES -->
+        <div class="section" id="tab-transacciones">
+          <div class="topbar">
+            <div class="page-title">
+              Transacciones
+              <small>Procesar movimientos financieros</small>
+            </div>
+          </div>
+          <div class="card">
+            <div class="card-head">
+              <div class="card-title">Nueva operación</div>
+              <div class="card-sub">Depósito, retiro o transferencia</div>
+            </div>
+            <div class="grid-2">
+              <div class="field">
+                <label>Cédula del titular</label>
+                <input
+                  type="password"
+                  id="cedulaTx"
+                  placeholder="Número de cédula"
+                />
+              </div>
+              <div class="field">
+                <label>Tipo de operación</label>
+                <select id="tipo">
+                  <option value="1">💰 Depósito (+)</option>
+                  <option value="2">🏧 Retiro (−)</option>
+                  <option value="3">↔️ Transferencia (−)</option>
+                </select>
+              </div>
+              <div class="field" style="grid-column: 1/-1">
+                <label>Monto</label>
+                <input type="number" id="monto" placeholder="0.00" />
+              </div>
+            </div>
+            <div class="comision-box" id="comisionPreview">
+              <div class="comision-title">📋 Desglose de la operación</div>
+              <div class="comision-row">
+                <span>Monto</span>
+                <span id="previewMonto">$0.00</span>
+              </div>
+              <div class="comision-row">
+                <span id="previewTasaLabel">Comisión (0%)</span>
+                <span id="previewComision">$0.00</span>
+              </div>
+              <div class="comision-row total">
+                <span id="previewTotalLabel">Total a debitar</span>
+                <span id="previewTotal">$0.00</span>
+              </div>
+            </div>
+
+            <div class="btn-row">
+              <button class="btn btn-primary" onclick="registrarTransaccion()">
+                Confirmar transacción →
+              </button>
+            </div>
+            <div class="msg" id="msgTx"></div>
+          </div>
+        </div>
+
+        <!-- SALDO -->
+        <div class="section" id="tab-saldo">
+          <div class="topbar">
+            <div class="page-title">
+              Consultar Saldo
+              <small>Información de cuenta en tiempo real</small>
+            </div>
+          </div>
+          <div class="card">
+            <div class="card-head">
+              <div class="card-title">Buscar cuenta</div>
+              <div class="card-sub">Ingresa la cédula del titular</div>
+            </div>
+            <div class="field">
+              <label>Cédula</label>
+              <input
+                type="password"
+                id="cedulaSaldo"
+                placeholder="Número de cédula"
+                onkeydown="if (event.key === 'Enter') consultarSaldo();"
+              />
+            </div>
+            <div class="btn-row">
+              <button class="btn btn-primary" onclick="consultarSaldo()">
+                Consultar →
+              </button>
+            </div>
+            <div class="saldo-box" id="resultadoSaldo"></div>
+          </div>
+        </div>
+
+        <!-- REGISTROS -->
+        <div class="section" id="tab-registros">
+          <div class="topbar">
+            <div class="page-title">
+              Auditoría
+              <small>Integridad de transacciones y buffer</small>
+            </div>
+          </div>
+          <div class="card">
+            <div class="card-head">
+              <div class="card-title">Historial de transacciones</div>
+              <div class="card-sub">Verificación de integridad SHA-256</div>
+            </div>
+            <button class="btn btn-outline" onclick="verResumen()">
+              Cargar historial
+            </button>
+            <div id="tablaResumen"></div>
+          </div>
+          <div class="card">
+            <div class="card-head">
+              <div class="card-title">Buffer en memoria</div>
+              <div class="card-sub">
+                Transacciones pendientes de volcar al disco
+              </div>
+            </div>
+            <button class="btn btn-outline" onclick="verBuffer()">
+              Ver buffer
+            </button>
+            <div id="bufferDiv" style="margin-top: 16px"></div>
+          </div>
+        </div>
+      </main>
+    </div>
+
+    <script>
+      // COMISIÓN EN TIEMPO REAL
+      const tasas = { 1: 0.01, 2: 0.02, 3: 0.03 };
+      const tipoLabels = { 1: "Depósito", 2: "Retiro", 3: "Transferencia" };
+
+      function actualizarComision() {
+        const monto = parseFloat(document.getElementById("monto").value);
+        const tipo = document.getElementById("tipo").value;
+        const preview = document.getElementById("comisionPreview");
+
+        if (!monto || monto <= 0) {
+          preview.classList.remove("show");
+          return;
+        }
+
+        const tasa = tasas[tipo] || 0;
+        const comision = monto * tasa;
+        const total = monto + comision;
+        const fmt = (v) =>
+          "$" + v.toLocaleString("es-CO", { minimumFractionDigits: 2 });
+
+        document.getElementById("previewMonto").textContent = fmt(monto);
+        document.getElementById("previewTasaLabel").textContent =
+          `Comisión (${(tasa * 100).toFixed(0)}% — ${tipoLabels[tipo]})`;
+        document.getElementById("previewComision").textContent = fmt(comision);
+
+        if (tipo === "1") {
+          document.getElementById("previewTotalLabel").textContent =
+            "Total a acreditar";
+          document.getElementById("previewTotal").textContent = fmt(monto);
+          document.getElementById("previewComision").textContent =
+            fmt(comision) + " (cobrada al banco)";
+        } else {
+          document.getElementById("previewTotalLabel").textContent =
+            "Total a debitar";
+          document.getElementById("previewTotal").textContent = fmt(total);
+        }
+
+        preview.classList.add("show");
+      }
+
+      // Escuchar cambios en monto y tipo
+      document.addEventListener("DOMContentLoaded", () => {
+        document
+          .getElementById("monto")
+          .addEventListener("input", actualizarComision);
+        document
+          .getElementById("tipo")
+          .addEventListener("change", actualizarComision);
+      });
+
+      function showTab(name, btn) {
+        document
+          .querySelectorAll(".section")
+          .forEach((s) => s.classList.remove("active"));
+        document
+          .querySelectorAll(".nav-btn")
+          .forEach((b) => b.classList.remove("active"));
+        document.getElementById("tab-" + name).classList.add("active");
+        if (btn) btn.classList.add("active");
+      }
+
+      function showMsg(id, text, type) {
+        const el = document.getElementById(id);
+        el.className = "msg " + type + " show";
+        el.textContent = text;
+        setTimeout(() => {
+          el.className = "msg";
+        }, 4500);
+      }
+
+      function login() {
+        fetch("/login", {
+          method: "POST",
+          headers: { "Content-Type": "application/json" },
+          body: JSON.stringify({
+            password: document.getElementById("password").value,
+          }),
+        })
+          .then((r) => r.json())
+          .then((data) => {
+            if (data.success) {
+              document.getElementById("loginScreen").style.display = "none";
+              document.getElementById("appLayout").style.display = "flex";
+            } else {
+              showMsg("loginMsg", data.mensaje, "error");
+            }
+          });
+      }
+
+      function registrarUsuario() {
+        fetch("/registrar_usuario", {
+          method: "POST",
+          headers: { "Content-Type": "application/json" },
+          body: JSON.stringify({
+            cedula: document.getElementById("cedula").value,
+            nombre: document.getElementById("nombre").value,
+            apellido: document.getElementById("apellido").value,
+            saldo: document.getElementById("saldo").value,
+          }),
+        })
+          .then((r) => r.json())
+          .then((data) =>
+            showMsg(
+              "msgUsuario",
+              data.mensaje,
+              data.success ? "success" : "error",
+            ),
+          );
+      }
+
+      function listarUsuarios() {
+        fetch("/listar_usuarios")
+          .then((r) => r.json())
+          .then((data) => {
+            const el = document.getElementById("tablaUsuarios");
+            if (!data.length) {
+              el.innerHTML =
+                '<div class="empty-state"><div class="eicon">👥</div>No hay usuarios registrados</div>';
+              return;
+            }
+            let html =
+              '<div class="table-wrap"><table><thead><tr><th>Cédula</th><th>Nombre</th><th>Apellido</th><th>Saldo</th></tr></thead><tbody>';
+            data.forEach((u) => {
+              html += `<tr>
+                    <td style="font-family:var(--mono);color:var(--gray-600)">••• ${String(u.cedula).slice(-4)}</td>
+                    <td>${u.nombre}</td><td>${u.apellido}</td>
+                    <td style="font-family:var(--mono);font-weight:600;color:var(--blue-700)">$${Number(u.saldo).toLocaleString("es-CO", { minimumFractionDigits: 2 })}</td>
+                </tr>`;
+            });
+            el.innerHTML = html + "</tbody></table></div>";
+          });
+      }
+
+      function registrarTransaccion() {
+        fetch("/registrar_transaccion", {
+          method: "POST",
+          headers: { "Content-Type": "application/json" },
+          body: JSON.stringify({
+            cedula: document.getElementById("cedulaTx").value,
+            tipo: document.getElementById("tipo").value,
+            monto: document.getElementById("monto").value,
+          }),
+        })
+          .then((r) => r.json())
+          .then((data) => {
+            showMsg("msgTx", data.mensaje, data.success ? "success" : "error");
+            if (data.success) {
+              document.getElementById("monto").value = "";
+              document
+                .getElementById("comisionPreview")
+                .classList.remove("show");
+            }
+          });
+      }
+
+      function consultarSaldo() {
+        const cedula = document.getElementById("cedulaSaldo").value;
+        fetch("/consultar_saldo/" + cedula)
+          .then((r) => r.json())
+          .then((data) => {
+            const el = document.getElementById("resultadoSaldo");
+            if (data.success) {
+              el.className = "saldo-box show";
+              el.style.background = "";
+              el.innerHTML = `
+                    <div class="slabel">Titular de la cuenta</div>
+                    <div class="sname">${data.nombre} ${data.apellido}</div>
+                    <div class="slabel">Saldo disponible</div>
+                    <div class="samount"><sup>$</sup>${Number(data.saldo).toLocaleString("es-CO", { minimumFractionDigits: 2 })}</div>
+                `;
+            } else {
+              el.className = "saldo-box show";
+              el.style.background = "#fff0f3";
+              el.innerHTML = `<div style="color:#c0182d;font-family:var(--mono);font-size:13px;">✕ ${data.mensaje}</div>`;
+            }
+          });
+      }
+
+      function verResumen() {
+        fetch("/resumen")
+          .then((r) => r.json())
+          .then((data) => {
+            const el = document.getElementById("tablaResumen");
+            if (!data.length) {
+              el.innerHTML =
+                '<div class="empty-state"><div class="eicon">📋</div>Sin transacciones registradas</div>';
+              return;
+            }
+            const tipos = {
+              1: ["💰 Depósito", "tipo-1"],
+              2: ["🏧 Retiro", "tipo-2"],
+              3: ["↔️ Transferencia", "tipo-3"],
+            };
+            const fmt = (v) =>
+              "$" +
+              Number(v).toLocaleString("es-CO", { minimumFractionDigits: 2 });
+            let html = `<div class="table-wrap"><table><thead><tr>
+                <th>Fecha</th>
+                <th>Cédula</th>
+                <th>Tipo</th>
+                <th>Monto</th>
+                <th>Comisión</th>
+                <th>Total</th>
+                <th>Integridad</th>
+            </tr></thead><tbody>`;
+            data.forEach((r) => {
+              const [label, cls] = tipos[r.tipo] || [r.tipo, ""];
+              const badge =
+                r.estado === "OK"
+                  ? `<span class="badge badge-ok">✓ OK</span>`
+                  : `<span class="badge badge-alt">✗ Alterado</span>`;
+              const monto = Number(r.monto);
+              const comision =
+                r.comision !== undefined
+                  ? Number(r.comision)
+                  : monto * ({ 1: 0.01, 2: 0.02, 3: 0.03 }[r.tipo] || 0);
+              const total = r.tipo === "1" ? monto : monto + comision;
+              const totalLabel =
+                r.tipo === "1"
+                  ? `<span style="color:var(--tipo-1,#1a7a44)">${fmt(monto)}</span>`
+                  : `<span style="color:#c0182d">${fmt(total)}</span>`;
+              const fecha = r.timestamp
+                ? `<span style="font-size:11px;color:var(--gray-600)">${r.timestamp}</span>`
+                : "—";
+              html += `<tr>
+                    <td style="font-family:var(--mono)">${fecha}</td>
+                    <td style="font-family:var(--mono);color:var(--gray-600)">••• ${String(r.cedula).slice(-4)}</td>
+                    <td><span class="${cls}">${label}</span></td>
+                    <td style="font-family:var(--mono)">${fmt(monto)}</td>
+                    <td style="font-family:var(--mono);color:var(--gray-600)">${fmt(comision)}</td>
+                    <td style="font-family:var(--mono);font-weight:600">${totalLabel}</td>
+                    <td>${badge}</td>
+                </tr>`;
+            });
+            el.innerHTML = html + "</tbody></table></div>";
+          });
+      }
+
+      function verBuffer() {
+        fetch("/buffer")
+          .then((r) => r.json())
+          .then((data) => {
+            const el = document.getElementById("bufferDiv");
+            el.innerHTML = data.length
+              ? data.map((d) => `<div class="buffer-item">${d}</div>`).join("")
+              : '<div class="empty-state"><div class="eicon">⚡</div>Buffer vacío — sin transacciones pendientes</div>';
+          });
+      }
+    </script>
+  </body>
+</html>
